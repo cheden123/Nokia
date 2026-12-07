@@ -1,0 +1,56 @@
+diff --git a/gralloc/gr_ion_alloc.cpp b/gralloc/gr_ion_alloc.cpp
+index 851c835..ffa7500 100644
+--- a/gralloc/gr_ion_alloc.cpp
++++ b/gralloc/gr_ion_alloc.cpp
+@@ -124,7 +124,40 @@ int IonAlloc::ImportBuffer(int fd) {
+   return fd;
+ }
+ 
+-int IonAlloc::CleanBuffer(void */*base*/, unsigned int /*size*/, unsigned int /*offset*/,
++// DDV 4.4 uses the Qualcomm ION cache ABI. The Android headers for
++// the newer allocator omit these legacy structures. Keep native pointer
++// widths so the kernel's compat handler can translate 32-bit requests.
++struct DdvIonFlush {
++  int handle;
++  int fd;
++  void *vaddr;
++  unsigned int offset;
++  unsigned int length;
++};
++
++struct DdvIonCustom {
++  unsigned int cmd;
++  unsigned long arg;
++};
++
++static_assert(sizeof(DdvIonFlush) == (sizeof(void *) == 8 ? 24 : 20), "ION flush ABI");
++static_assert(sizeof(DdvIonCustom) == 2 * sizeof(unsigned long), "ION custom ABI");
++
++static int DdvSyncIon(int ion_fd, int fd, void *base, unsigned int size,
++                      unsigned int offset, int op) {
++  if (ion_fd < 0 || fd < 0 || !base || base == MAP_FAILED || !size) return -EINVAL;
++  // A zero handle tells msm_ion_custom_ioctl to import the supplied DMA fd.
++  DdvIonFlush flush = {0, fd, base, offset, size};
++  const unsigned int cmd = op == CACHE_CLEAN ? _IOWR('M', 0, DdvIonFlush)
++                                             : _IOWR('M', 1, DdvIonFlush);
++  DdvIonCustom request = {cmd, reinterpret_cast<unsigned long>(&flush)};
++  if (ioctl(ion_fd, INT(_IOWR('I', 6, DdvIonCustom)), &request) == 0) return 0;
++  const int err = errno;
++  ALOGE("%s: legacy ION cache operation %d failed: %s", __FUNCTION__, op, strerror(err));
++  return -err;
++}
++
++int IonAlloc::CleanBuffer(void *base, unsigned int size, unsigned int offset,
+                           int /*handle*/, int op, int dma_buf_fd) {
+   ATRACE_CALL();
+   ATRACE_INT("operation id", op);
+@@ -146,6 +179,9 @@ int IonAlloc::CleanBuffer(void */*base*/, unsigned int /*size*/, unsigned int /*
+ 
+   if (ioctl(dma_buf_fd, INT(DMA_BUF_IOCTL_SYNC), &sync)) {
+     err = -errno;
++    if (err == -ENOTTY) {
++      return DdvSyncIon(ion_dev_fd_, dma_buf_fd, base, size, offset, op);
++    }
+     ALOGE("%s: DMA_BUF_IOCTL_SYNC failed with error - %s", __FUNCTION__, strerror(errno));
+     return err;
+   }

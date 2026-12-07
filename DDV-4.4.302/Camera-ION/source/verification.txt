@@ -1,0 +1,19 @@
+PASS: native sync, ENOTTY fallback, both ION commands, fd import, invalid inputs and errors (mock ioctl, 64-bit)
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes
+AVB flags 3. Only vendor descriptor changed.
+2333 vendor files and symlinks compared. Only the two gralloc libraries changed.
+vendor.img: OK
+boot.img: OK
+vbmeta.img: OK
+camera-vbmeta.zst: OK
+camera-vendor.zst: OK
+vendor.img: OK
+vbmeta.img: OK
+Reconstructed vendor and vbmeta match byte for byte.
+e99ba01f90132950e933d6a14c5183cf3afdb6047fb17421cd777a23350f47a1  arm/gralloc.sdm660.so
+e0627875c69ad94ef8d4f4f1ffaabca233a5b6c23a1d59a95aec324b16abdedf  arm64/gralloc.sdm660.so
+No installation or capture test with these images yet.

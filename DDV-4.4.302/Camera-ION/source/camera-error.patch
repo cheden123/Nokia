@@ -1,0 +1,11 @@
+--- a/services/camera/libcameraservice/device3/Camera3StreamInterface.h
++++ b/services/camera/libcameraservice/device3/Camera3StreamInterface.h
+@@ -149,7 +149,7 @@
+ 
+         status_t res = OK;
+         if (!_locked) {
+-            status_t res =  _buffer->lockAsync(usage, dstBuffer, fenceFd);
++            res = _buffer->lockAsync(usage, dstBuffer, fenceFd);
+             if (res == OK) {
+                 _locked = true;
+             }
