@@ -7,7 +7,7 @@
 | Primary | В MAX подтверждён двусторонний звук. Сотовый звонок без звука. |
 | Diagnostic | Ядро фиксирует отказ DSP при применении голосовой конфигурации. |
 | SingleMic | Пробный переход на один микрофон. [Звонок без звука](DDV-4.4.302/Voice-SingleMic/call-result.md). Обнаружена ошибка разрядности в драйвере. |
-| [Voice-Width v3](DDV-4.4.302/Voice-Width/README.md) | Исправлена передача разрядности в DSP. Используется прежний vendor SingleMic. По USB ADB подтверждены загрузка Evolution X 15 из A, ядро 4.4.302-perf и доступ к DDVVOICE-v3. SELinux Enforcing, аудиослужбы запущены, раздел данных смонтирован. Звук ещё не проверен. |
+| [Voice-Width v3](DDV-4.4.302/Voice-Width/README.md) | Исправлена передача разрядности в DSP. Используется прежний vendor SingleMic. По USB ADB подтверждены загрузка Evolution X 15 из A, ядро 4.4.302-perf и доступ к DDVVOICE-v3. SELinux Enforcing, аудиослужбы запущены, раздел данных смонтирован. [Звук отсутствует в обоих режимах](DDV-4.4.302/Voice-Width/call-result.md). DSP отклоняет TOPOLOGY_COMMIT и при 16 битах. |
 
 - [История проекта и текущее состояние](PROJECT_HISTORY.md)
 - [Обновления и возврат к предыдущим вариантам](release/README.md)
