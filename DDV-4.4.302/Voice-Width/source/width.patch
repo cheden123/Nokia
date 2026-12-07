@@ -1,0 +1,79 @@
+--- a/sound/soc/msm/qdsp6v2/msm-pcm-routing-v2.c
++++ b/sound/soc/msm/qdsp6v2/msm-pcm-routing-v2.c
+@@ -152,6 +152,21 @@
+ static int msm_routing_send_device_pp_params(int port_id,  int copp_idx,
+ 					     int fe_id);
+ 
++/* CVP needs significant sample bits, even for 24-bit PCM in a 32-bit slot.
++ * Zero marks an unsupported format for rejection at the CVP endpoint.
++ */
++static u16 msm_voice_sample_bits(snd_pcm_format_t format)
++{
++	int width = snd_pcm_format_width(format);
++
++	if (width == 16 || width == 24)
++		return width;
++
++	pr_err_ratelimited("%s: unsupported voice PCM width %d\n",
++			   __func__, width);
++	return 0;
++}
++
+ static int msm_routing_get_bit_width(unsigned int format)
+ {
+ 	int bit_width;
+@@ -2114,7 +2129,7 @@
+ 			voc_be_media_format.sample_rate =
+ 						msm_bedais[reg].sample_rate;
+ 			voc_be_media_format.bits_per_sample =
+-						msm_bedais[reg].format;
++				msm_voice_sample_bits(msm_bedais[reg].format);
+ 			/* Defaulting this to 1 for voice call usecases */
+ 			voc_be_media_format.channel_mapping[0] = 1;
+ 
+@@ -21766,7 +21781,8 @@
+ 			voc_be_media_format.port_id = bedai->port_id;
+ 			voc_be_media_format.num_channels = bedai->channel;
+ 			voc_be_media_format.sample_rate = bedai->sample_rate;
+-			voc_be_media_format.bits_per_sample = bedai->format;
++			voc_be_media_format.bits_per_sample =
++				msm_voice_sample_bits(bedai->format);
+ 			/* Defaulting this to 1 for voice call usecases */
+ 			voc_be_media_format.channel_mapping[0] = 1;
+ 
+@@ -21788,7 +21804,8 @@
+ 		/* Get format info for ec ref port from msm_bedais[] */
+ 		voc_be_media_format.port_id = bedai->port_id;
+ 		voc_be_media_format.num_channels = bedai->channel;
+-		voc_be_media_format.bits_per_sample = bedai->format;
++		voc_be_media_format.bits_per_sample =
++			msm_voice_sample_bits(bedai->format);
+ 		voc_be_media_format.sample_rate = bedai->sample_rate;
+ 		/* Defaulting this to 1 for voice call usecases */
+ 		voc_be_media_format.channel_mapping[0] = 1;
+--- a/sound/soc/msm/qdsp6v2/q6voice.c
++++ b/sound/soc/msm/qdsp6v2/q6voice.c
+@@ -74,7 +74,7 @@
+ 	for (i = 0; i < count; i++)
+ 		copy[i] = ddv_rows[(ddv_next + DDV_ROWS - count + i) % DDV_ROWS];
+ 	spin_unlock_irqrestore(&ddv_lock, flags);
+-	len = scnprintf(buf, PAGE_SIZE, "DDVVOICE-v2 jiffies session stage a b\n");
++	len = scnprintf(buf, PAGE_SIZE, "DDVVOICE-v3 jiffies session stage a b\n");
+ 	for (i = 0; i < count; i++)
+ 		len += scnprintf(buf + len, PAGE_SIZE - len, "%lu %08x %s %d %d\n",
+ 				copy[i].tick, copy[i].sid, copy[i].stage, copy[i].a, copy[i].b);
+@@ -4130,6 +4130,14 @@
+ 		goto done;
+ 	}
+ 
++	if (media_fmt_info.bits_per_sample != 16 &&
++	    media_fmt_info.bits_per_sample != 24) {
++		ddv_voice_event(v->session_id, "invalid_bits", param_type,
++				media_fmt_info.bits_per_sample);
++		return -EINVAL;
++	}
++	ddv_voice_event(v->session_id, "cvp_bits", param_type,
++			media_fmt_info.bits_per_sample);
+ 	ret = voice_pack_and_set_cvp_param(v, param_hdr,
+ 					   (u8 *) &media_fmt_info);
+ 	if (ret)

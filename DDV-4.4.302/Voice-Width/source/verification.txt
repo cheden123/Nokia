@@ -1,0 +1,12 @@
+4.4.302-perf
+PASS: 53 ALSA IDs plus invalid IDs, S16_LE 2 -> 16, both S24 layouts -> 24
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes
+610fd245eec523c130271b70723af0d79a697f632f2ed629ed87f8ade16be3e1  boot.img
+31bf310570a1f4eb2d1ecab9377cfb45136db55009da545e4adfdddec4f89cc6  vbmeta.img
+4c51ea8d6962d0d70e510e26d21be3dff92387a784eea700efd570a591fe6a05  vendor.img
+AVB flags 3 preserved. Only the boot descriptor changed.
+Reconstruction byte-identical. Incorrect vendor rejected.

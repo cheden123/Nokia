@@ -1,5 +1,20 @@
 # Восстановление образов из обновлений
 
+## Width v3 поверх SingleMic
+
+Нужны Python 3.9+, zstd с поддержкой `--patch-from` и три исходных образа **SingleMic v2** в папке images-singlemic. Если их нет, сначала восстановите v2 по инструкции ниже. Используйте скрипт из текущей ветки или выпуска v3.
+
+```sh
+gh release download ddv-width-v3 --pattern '*.zst' --dir patches-v3
+python3 release/restore.py Width images-singlemic patches-v3 images-width
+```
+
+При скачивании без Git положите restore.py и три файла SingleMic.sha256, Width.sha256, Width-patches.sha256 в одну папку. Оба файла .zst положите в patches-v3. Запускайте Python из каталога со скриптом, указав restore.py без префикса release/.
+
+Скрипт проверяет исходный vendor.img. В выходной папке создаются только boot.img, vbmeta.img и SHA256SUMS. Сохраните исходную папку SingleMic для возврата. На телефоне с этим вариантом vendor менять не нужно. [Описание теста и ограничений](../DDV-4.4.302/Voice-Width/README.md).
+
+## SingleMic, Diagnostic и Primary поверх декабрьской базы
+
 Нужны Python 3.9+, 64-битный zstd с поддержкой `--patch-from` и исходные **raw** boot.img, vendor.img, vbmeta.img из EvolutionX-15.0-20261207-DDV-10.23-Unofficial.zip. Их можно взять из распакованного payload.bin. Сверьте также system и dtbo с [контрольными суммами базы](BASE.sha256). Ноябрьский архив и LineageOS несовместимы с этими обновлениями.
 
 Из корня копии репозитория выполните команды, подставив каталог исходных образов вместо BASE. Вместо gh можно скачать файлы вручную из [тестового выпуска](https://github.com/cheden123/Nokia/releases/tag/ddv-singlemic-v2).

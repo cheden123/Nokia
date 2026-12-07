@@ -26,8 +26,13 @@ def verify(path, expected):
 def restore(variant, base, patches, output):
     if output.exists():
         raise FileExistsError(output)
-    original = hashes("BASE")
-    deltas = hashes("PATCHES")
+    if variant == "Width":
+        original = hashes("SingleMic")
+        verify(base / "vendor.img", original["vendor.img"])
+        deltas = hashes("Width-patches")
+    else:
+        original = hashes("BASE")
+        deltas = hashes("PATCHES")
     target = hashes(variant)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as temp:
@@ -53,7 +58,7 @@ def restore(variant, base, patches, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=["SingleMic", "Diagnostic", "Primary"])
+    parser.add_argument("variant", choices=["Width", "SingleMic", "Diagnostic", "Primary"])
     for arg in ("base", "patches", "output"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()
