@@ -10,7 +10,7 @@
 | [Voice-Width v3](DDV-4.4.302/Voice-Width/README.md) | Исправлена передача разрядности в DSP. Используется прежний vendor SingleMic. По USB ADB подтверждены загрузка Evolution X 15 из A, ядро 4.4.302-perf и доступ к DDVVOICE-v3. SELinux Enforcing, аудиослужбы запущены, раздел данных смонтирован. [Звук отсутствует в обоих режимах](DDV-4.4.302/Voice-Width/call-result.md). DSP отклоняет TOPOLOGY_COMMIT и при 16 битах. |
 | [Voice-CVP v4](DDV-4.4.302/Voice-CVP/README.md) | Установлена в A. Загрузка Android и DDVVOICE-v4 подтверждены. [Контрольный звонок прошёл успешно](DDV-4.4.302/Voice-CVP/call-result.md). [Сравнение с ядром LineageOS](DDV-4.4.302/Voice-CVP/comparison.md). |
 
-Google «Часы» и тестовый будильник работают после сброса данных приложения. [Camera-ION v1](DDV-4.4.302/Camera-ION/README.md) установлена в A с ядром Voice-CVP v4. Android видит камеры. Сохранение JPEG и звонок на новом vendor ещё предстоит проверить.
+Google «Часы» и тестовый будильник работают после сброса данных приложения. На [Camera-ION v1](DDV-4.4.302/Camera-ION/README.md) фотографии обеих камер сохраняются и открываются. [Видеозапись 1080p пока не запускается](DDV-4.4.302/Camera-ION/video-result.md). Звонок после смены vendor ещё предстоит проверить.
 
 - [История проекта и текущее состояние](PROJECT_HISTORY.md)
 - [Обновления и возврат к предыдущим вариантам](release/README.md)
