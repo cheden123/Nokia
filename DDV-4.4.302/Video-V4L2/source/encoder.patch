@@ -1,0 +1,41 @@
+--- a/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
++++ b/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
+@@ -5565,6 +5565,11 @@
+     return true;
+ }
+ 
++// DDV 4.4 VIDC ABI. Reject accidental builds against the newer control table.
++static_assert(V4L2_CID_MPEG_VIDC_VIDEO_NUM_P_FRAMES == 0x0099200a, "DDV P frames");
++static_assert(V4L2_CID_MPEG_VIDC_VIDEO_NUM_B_FRAMES == 0x0099200b, "DDV B frames");
++static_assert(V4L2_CID_MPEG_VIDC_VIDEO_IDR_PERIOD == 0x00992009, "DDV IDR");
++
+ bool venc_dev::venc_set_intra_period(OMX_U32 nPFrames, OMX_U32 nBFrames)
+ {
+ 
+@@ -5616,7 +5621,7 @@
+     rc = ioctl(m_nDriver_fd, VIDIOC_S_CTRL, &control);
+ 
+     if (rc) {
+-        DEBUG_PRINT_ERROR("Failed to set control");
++        DEBUG_PRINT_ERROR("DDV VIDC interval id=%#x value=%d errno=%d", control.id, control.value, errno);
+         return false;
+     }
+ 
+@@ -5628,7 +5633,7 @@
+     rc = ioctl(m_nDriver_fd, VIDIOC_S_CTRL, &control);
+ 
+     if (rc) {
+-        DEBUG_PRINT_ERROR("Failed to set control");
++        DEBUG_PRINT_ERROR("DDV VIDC interval id=%#x value=%d errno=%d", control.id, control.value, errno);
+         return false;
+     }
+ 
+@@ -5642,7 +5647,7 @@
+         rc = ioctl(m_nDriver_fd, VIDIOC_S_CTRL, &control);
+ 
+         if (rc) {
+-            DEBUG_PRINT_ERROR("Failed to set control");
++            DEBUG_PRINT_ERROR("DDV VIDC interval id=%#x value=%d errno=%d", control.id, control.value, errno);
+             return false;
+         }
+         idrperiod.idrperiod = 1;

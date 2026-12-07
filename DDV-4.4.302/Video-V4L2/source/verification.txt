@@ -1,0 +1,20 @@
+los.Image kernel control table OK
+Image kernel control table OK
+LineageOS ARM/ARM64 P B IDR 0x99200a 0x99200b 0x992009
+26699f89a6e4568e651315c596a956c41160a38551e5b08835452350026c38a7 los-lib.so
+da56393487196b643167efd4b94335c63fa9956ba070089d8bc04fdbd93fe4d8 los-lib64.so
+Camera-ION ARM/ARM64 P B IDR 0x992006 0x992007 0x992005
+cfcbc8e417387af7e6fa10b9997573bdf3fd44e1656d983852fa75f93d20c0a1 old-arm.so
+a57b22a8d26d1706ef94bae190b01484d15bd272697d5f7c085b81de7e8286f4 old-arm64.so
+Video-V4L2 ARM/ARM64 P B IDR 0x99200a 0x99200b 0x992009
+1ed1e39a5fe2309072e97980740da41b0fb32c706734200429557b4cddce5858 arm/libOmxVenc.so
+0752c824299c3255ac027c335771bc1e1cc93017bdab746da3afc127172bf13e arm64/libOmxVenc.so
+PASS: 22 mock cases for AVC, HEVC and VP8, including every failing ioctl and early return.
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes
+AVB flags 3. Only vendor descriptor changed.
+2333 vendor files and symlinks compared. Only the two encoder libraries changed.
+Build and offline checks only. Not flashed. Capture and call tests pending.

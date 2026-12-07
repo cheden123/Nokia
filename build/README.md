@@ -1,5 +1,7 @@
 # Основа порта
 
+Для [Video-V4L2 v1](../DDV-4.4.302/Video-V4L2/README.md) сохранить boot Voice-CVP v4 и взять vendor Camera-ION v1 за основу. Обе версии libOmxVenc требуют заголовков ядра 4.4. При полной сборке OTA повторно включить эти библиотеки и проверить номера команд.
+
 Для [Voice-CVP v4](../DDV-4.4.302/Voice-CVP/README.md) выбрать kernel.patch поверх 192f8b2a или cvp.patch поверх v3. Конфигурация ядра и vendor прежние. Для сборки boot используется основа v3. Для восстановления образов из разностного выпуска используется SingleMic v2.
 
 Для [Voice-Width v3](../DDV-4.4.302/Voice-Width/README.md) сохраните vendor от SingleMic. В каталоге Voice-Width/source доступны два альтернативных патча ядра. Полный kernel.patch применяется к 192f8b2a, а width.patch к исходникам версии v2. Установка v3 поверх SingleMic меняет только boot и vbmeta.
