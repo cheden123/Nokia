@@ -1,5 +1,16 @@
 # Восстановление образов из обновлений
 
+## CVP v4 поверх SingleMic
+
+[Эксперимент с профилями Qualcomm](../DDV-4.4.302/Voice-CVP/README.md) ещё не проверялся на телефоне. Для восстановления на ПК нужны три исходных образа **SingleMic v2**, Python 3.9+ и zstd с поддержкой `--patch-from`. Если v2 отсутствует, см. ниже. Из корня текущей ветки выполнить
+
+```sh
+gh release download ddv-cvp-v4 --repo cheden123/Nokia --pattern '*.zst' --dir patches-v4
+python3 release/restore.py CVP images-singlemic patches-v4 images-cvp
+```
+
+Без Git скачать все шесть файлов выпуска в одну папку и выполнить там `python3 restore.py CVP images-singlemic . images-cvp`. Указать свой путь к исходной папке. Скрипт проверяет vendor и создаёт новую папку с boot.img, vbmeta.img и SHA256SUMS. На телефон ничего не записывается.
+
 ## Width v3 поверх SingleMic
 
 Нужны Python 3.9+, zstd с поддержкой `--patch-from` и три исходных образа **SingleMic v2** в папке images-singlemic. Если их нет, сначала восстановите v2 по инструкции ниже. Используйте скрипт из текущей ветки или выпуска v3.

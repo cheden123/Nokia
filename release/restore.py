@@ -26,10 +26,10 @@ def verify(path, expected):
 def restore(variant, base, patches, output):
     if output.exists():
         raise FileExistsError(output)
-    if variant == "Width":
+    if variant in ("Width", "CVP"):
         original = hashes("SingleMic")
         verify(base / "vendor.img", original["vendor.img"])
-        deltas = hashes("Width-patches")
+        deltas = hashes(variant + "-patches")
     else:
         original = hashes("BASE")
         deltas = hashes("PATCHES")
@@ -58,7 +58,7 @@ def restore(variant, base, patches, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("variant", choices=["Width", "SingleMic", "Diagnostic", "Primary"])
+    parser.add_argument("variant", choices=["CVP", "Width", "SingleMic", "Diagnostic", "Primary"])
     for arg in ("base", "patches", "output"):
         parser.add_argument(arg, type=Path)
     args = parser.parse_args()

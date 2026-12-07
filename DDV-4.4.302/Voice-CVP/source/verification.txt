@@ -1,0 +1,23 @@
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes
+4.4.302-perf
+PASS: 53 ALSA IDs plus invalid IDs, S16_LE 2 -> 16, both S24 layouts -> 24
+17 selector cases passed (mock session, no DSP)
+kernel.patch recreates the compiled source files
+cvp.patch recreates the compiled source files
+boot.img: OK
+vbmeta.img: OK
+vendor.img: OK
+AVB flags 3 preserved. Only the boot descriptor changed.
+boot.img OK
+vbmeta.img OK
+Both images reconstructed byte-for-byte from SingleMic. No vendor output.
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.044s
+
+OK
+Ramdisk, boot arguments and appended DTBs retained from v3. No flash, boot or call test of v4.
