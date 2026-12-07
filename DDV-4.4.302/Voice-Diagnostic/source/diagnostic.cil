@@ -1,0 +1,6 @@
+(type vendor_ddv_voice_diag)
+(roletype object_r vendor_ddv_voice_diag)
+(typeattributeset fs_type (vendor_ddv_voice_diag))
+(typeattributeset sysfs_type (vendor_ddv_voice_diag))
+(genfscon sysfs "/kernel/ddv_voice" (u object_r vendor_ddv_voice_diag ((s0) (s0))))
+(allow shell_202404 vendor_ddv_voice_diag (file (getattr open read)))

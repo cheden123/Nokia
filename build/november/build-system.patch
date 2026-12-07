@@ -1,0 +1,53 @@
+diff --git a/android/package_ctx.go b/android/package_ctx.go
+index c348c82..4cc000d 100644
+--- a/android/package_ctx.go
++++ b/android/package_ctx.go
+@@ -30,8 +30,17 @@ type PackageContext struct {
+ 	blueprint.PackageContext
+ }
+ 
++// DDV builder: share one bounded pool across local Java rules.
++var ddvJavaPackageContext blueprint.PackageContext
++var ddvJavaPool blueprint.Pool
++
+ func NewPackageContext(pkgPath string) PackageContext {
+-	return PackageContext{blueprint.NewPackageContext(pkgPath)}
++	ctx := PackageContext{blueprint.NewPackageContext(pkgPath)}
++	if pkgPath == "android/soong/java" {
++		ddvJavaPackageContext = ctx.PackageContext
++		ddvJavaPool = ctx.StaticPool("ddv_java_pool", blueprint.PoolParams{Depth: 2})
++	}
++	return ctx
+ }
+ 
+ // configErrorWrapper can be used with Path functions when a Context is not
+@@ -124,6 +133,14 @@ func (p PackageContext) RuleFunc(name string,
+ 		if len(ctx.errors) > 0 {
+ 			return params, ctx.errors[0]
+ 		}
++		if params.Pool == nil && p.PackageContext == ddvJavaPackageContext &&
++			(strings.Contains(params.Command, "config.JavaCmd") ||
++				strings.Contains(params.Command, "config.JavacCmd") ||
++				strings.Contains(params.Command, "config.R8Cmd") ||
++				strings.Contains(params.Command, "config.D8Cmd") ||
++				strings.Contains(params.Command, "config.KotlincCmd") || name == "kotlinc") {
++			params.Pool = ddvJavaPool
++		}
+ 		if ctx.Config().UseRemoteBuild() && params.Pool == nil {
+ 			// When USE_GOMA=true or USE_RBE=true are set and the rule is not supported by
+ 			// goma/RBE, restrict jobs to the local parallelism value
+@@ -260,6 +277,14 @@ func (p PackageContext) AndroidRemoteStaticRule(name string, supports RemoteRule
+ 
+ 	return p.PackageContext.RuleFunc(name, func(config interface{}) (blueprint.RuleParams, error) {
+ 		ctx := &configErrorWrapper{p, config.(Config), nil}
++		if params.Pool == nil && p.PackageContext == ddvJavaPackageContext &&
++			(strings.Contains(params.Command, "config.JavaCmd") ||
++				strings.Contains(params.Command, "config.JavacCmd") ||
++				strings.Contains(params.Command, "config.R8Cmd") ||
++				strings.Contains(params.Command, "config.D8Cmd") ||
++				strings.Contains(params.Command, "config.KotlincCmd") || name == "kotlinc") {
++			params.Pool = ddvJavaPool
++		}
+ 		if ctx.Config().UseGoma() && !supports.Goma {
+ 			// When USE_GOMA=true is set and the rule is not supported by goma, restrict jobs to the
+ 			// local parallelism value

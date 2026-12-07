@@ -1,0 +1,283 @@
+--- a/sound/soc/msm/qdsp6v2/q6voice.c
++++ b/sound/soc/msm/qdsp6v2/q6voice.c
+@@ -27,6 +27,67 @@
+ #include <sound/q6common.h>
+ #include <sound/audio_cal_utils.h>
+ #include "q6voice.h"
++#include <linux/slab.h>
++
++#include <linux/kobject.h>
++#include <linux/sysfs.h>
++#include <linux/jiffies.h>
++
++/* Last 48 control events only. Never store audio, numbers or modem payloads. */
++#define DDV_ROWS 48
++struct ddv_row {
++	unsigned long tick;
++	u32 sid;
++	const char *stage;
++	int a, b;
++};
++static struct ddv_row ddv_rows[DDV_ROWS];
++static unsigned int ddv_next, ddv_used;
++static DEFINE_SPINLOCK(ddv_lock);
++
++void ddv_voice_event(u32 sid, const char *stage, int a, int b)
++{
++	unsigned long flags;
++	struct ddv_row row = { jiffies, sid, stage, a, b };
++
++	spin_lock_irqsave(&ddv_lock, flags);
++	ddv_rows[ddv_next] = row;
++	ddv_next = (ddv_next + 1) % DDV_ROWS;
++	if (ddv_used < DDV_ROWS)
++		ddv_used++;
++	spin_unlock_irqrestore(&ddv_lock, flags);
++	pr_info("DDVVOICE %08x %s %d %d\n", sid, stage, a, b);
++}
++
++static ssize_t ddv_show(struct kobject *k, struct kobj_attribute *attr, char *buf)
++{
++	unsigned int i, count;
++	unsigned long flags;
++	ssize_t len;
++	struct ddv_row *copy;
++
++	copy = kmalloc_array(DDV_ROWS, sizeof(*copy), GFP_KERNEL);
++	if (!copy)
++		return -ENOMEM;
++	spin_lock_irqsave(&ddv_lock, flags);
++	count = ddv_used;
++	for (i = 0; i < count; i++)
++		copy[i] = ddv_rows[(ddv_next + DDV_ROWS - count + i) % DDV_ROWS];
++	spin_unlock_irqrestore(&ddv_lock, flags);
++	len = scnprintf(buf, PAGE_SIZE, "DDVVOICE-v2 jiffies session stage a b\n");
++	for (i = 0; i < count; i++)
++		len += scnprintf(buf + len, PAGE_SIZE - len, "%lu %08x %s %d %d\n",
++				copy[i].tick, copy[i].sid, copy[i].stage, copy[i].a, copy[i].b);
++	kfree(copy);
++	return len;
++}
++static struct kobj_attribute ddv_attr = __ATTR(ddv_voice, 0444, ddv_show, NULL);
++static int __init ddv_init(void)
++{
++	return sysfs_create_file(kernel_kobj, &ddv_attr.attr);
++}
++late_initcall(ddv_init);
++
+ #include <sound/adsp_err.h>
+ 
+ #define TIMEOUT_MS 300
+@@ -2247,6 +2308,7 @@
+ 	apr_mvm = common.apr_q6_mvm;
+ 
+ 	if (!apr_mvm) {
++		ddv_voice_event(v->session_id, "no_mvm", -EINVAL, 0);
+ 		pr_err("%s: apr_mvm is NULL.\n", __func__);
+ 		return -EINVAL;
+ 	}
+@@ -2267,7 +2329,9 @@
+ 
+ 	v->mvm_state = CMD_STATUS_FAIL;
+ 	v->async_err = 0;
++	ddv_voice_event(v->session_id, "start_send", mvm_handle, 0);
+ 	ret = apr_send_pkt(apr_mvm, (uint32_t *) &mvm_start_voice_cmd);
++	ddv_voice_event(v->session_id, "apr_send", ret, 0);
+ 	if (ret < 0) {
+ 		pr_err("Fail in sending VSS_IMVM_CMD_START_VOICE\n");
+ 		goto fail;
+@@ -2275,6 +2339,7 @@
+ 	ret = wait_event_timeout(v->mvm_wait,
+ 				 (v->mvm_state == CMD_STATUS_SUCCESS),
+ 				 msecs_to_jiffies(TIMEOUT_MS));
++	ddv_voice_event(v->session_id, ret ? "start_ack" : "start_timeout", ret, v->async_err);
+ 	if (!ret) {
+ 		pr_err("%s: wait_event timeout\n", __func__);
+ 		goto fail;
+@@ -2315,6 +2380,15 @@
+ 		rx_id = voice_get_topology(CVP_VOC_RX_TOPOLOGY_CAL);
+ 	}
+ 
++	ddv_voice_event(v->session_id, "topology_rx_tx", rx_id, tx_id);
++	ddv_voice_event(v->session_id, "channels_rx_tx", v->dev_rx.no_of_channels,
++			v->dev_tx.no_of_channels);
++	ddv_voice_event(v->session_id, "rate_rx_tx", v->dev_rx.sample_rate,
++			v->dev_tx.sample_rate);
++	ddv_voice_event(v->session_id, "bits_rx_tx", v->dev_rx.bits_per_sample,
++			v->dev_tx.bits_per_sample);
++	ddv_voice_event(v->session_id, "cvd_ext_ec",
++			voice_get_cvd_int_version(common.cvd_version), common.ec_ref_ext);
+ 	*tx_topology_id = tx_id;
+ 	*rx_topology_id = rx_id;
+ }
+@@ -3801,12 +3875,14 @@
+ 	int ret = 0;
+ 
+ 	ret = voice_send_cvp_create_cmd(v);
++	ddv_voice_event(v->session_id, "cvp_create", ret, v->async_err);
+ 	if (ret < 0) {
+ 		pr_err("%s: CVP create failed err:%d\n", __func__, ret);
+ 		goto fail;
+ 	}
+ 
+ 	ret = voice_send_cvp_media_fmt_info_cmd(v);
++	ddv_voice_event(v->session_id, "cvp_format", ret, v->async_err);
+ 	if (ret < 0) {
+ 		pr_err("%s: Set media format info failed err:%d\n", __func__,
+ 		       ret);
+@@ -3814,6 +3890,7 @@
+ 	}
+ 
+ 	ret = voice_send_cvp_topology_commit_cmd(v);
++	ddv_voice_event(v->session_id, "cvp_topology", ret, v->async_err);
+ 	if (ret < 0) {
+ 		pr_err("%s: Set topology commit failed err:%d\n",
+ 		       __func__, ret);
+@@ -3830,11 +3907,13 @@
+ 
+ 	/* enable vocproc */
+ 	ret = voice_send_enable_vocproc_cmd(v);
++	ddv_voice_event(v->session_id, "cvp_enable", ret, v->async_err);
+ 	if (ret < 0)
+ 		goto fail;
+ 
+ 	/* attach vocproc */
+ 	ret = voice_send_attach_vocproc_cmd(v);
++	ddv_voice_event(v->session_id, "cvp_attach", ret, v->async_err);
+ 	if (ret < 0)
+ 		goto fail;
+ 
+@@ -3933,6 +4012,9 @@
+ 
+ 	v->cvp_state = CMD_STATUS_FAIL;
+ 	v->async_err = 0;
++	ddv_voice_event(v->session_id, "sent_channels_rx_tx",
++			cvp_set_dev_channels_cmd.cvp_set_channels.rx_num_channels,
++			cvp_set_dev_channels_cmd.cvp_set_channels.tx_num_channels);
+ 	ret = apr_send_pkt(apr_cvp, (uint32_t *) &cvp_set_dev_channels_cmd);
+ 	if (ret < 0) {
+ 		pr_err("%s: Fail in sending VSS_IVOCPROC_CMD_TOPOLOGY_SET_DEV_CHANNELS\n",
+@@ -4102,6 +4184,7 @@
+ 
+ 	v->cvp_state = CMD_STATUS_FAIL;
+ 	v->async_err = 0;
++	ddv_voice_event(v->session_id, "commit", cvp_handle, 0);
+ 	ret = apr_send_pkt(apr_cvp, (uint32_t *) &cvp_topology_commit_cmd);
+ 	if (ret < 0) {
+ 		pr_err("%s: Fail in sending VSS_IVOCPROC_CMD_TOPOLOGY_COMMIT\n",
+@@ -6099,6 +6182,8 @@
+ 	}
+ 
+ done:
++	ddv_voice_event(session_id, "voc_disable_device", ret, v->voc_state);
++	ddv_voice_event(session_id, "ports_rx_tx", v->dev_rx.port_id, v->dev_tx.port_id);
+ 	mutex_unlock(&v->lock);
+ 
+ 	return ret;
+@@ -6179,6 +6264,8 @@
+ 	}
+ 
+ done:
++	ddv_voice_event(session_id, "voc_enable_device", ret, v->voc_state);
++	ddv_voice_event(session_id, "ports_rx_tx", v->dev_rx.port_id, v->dev_tx.port_id);
+ 	mutex_unlock(&v->lock);
+ 
+ 	return ret;
+@@ -6246,6 +6333,9 @@
+ 	}
+ 
+ 	mutex_lock(&v->lock);
++	ddv_voice_event(session_id, "enter", v->voc_state, v->stream_tx.stream_mute);
++	ddv_voice_event(session_id, "ports_rx_tx", v->dev_rx.port_id, v->dev_tx.port_id);
++	ddv_voice_event(session_id, "devices_rx_tx", v->dev_rx.dev_id, v->dev_tx.dev_id);
+ 
+ 	if (v->voc_state == VOC_ERROR) {
+ 		pr_debug("%s: VOC in ERR state\n", __func__);
+@@ -6257,6 +6347,7 @@
+ 	if ((v->voc_state == VOC_INIT) ||
+ 		(v->voc_state == VOC_RELEASE)) {
+ 		ret = voice_apr_register(session_id);
++		ddv_voice_event(v->session_id, "register", ret, v->async_err);
+ 		if (ret < 0) {
+ 			pr_err("%s:  apr register failed\n", __func__);
+ 			goto fail;
+@@ -6273,6 +6364,7 @@
+ 		}
+ 
+ 		ret = voice_create_mvm_cvs_session(v);
++		ddv_voice_event(v->session_id, "create", ret, v->async_err);
+ 		if (ret < 0) {
+ 			pr_err("create mvm and cvs failed\n");
+ 			goto fail;
+@@ -6301,17 +6393,20 @@
+ 			}
+ 		}
+ 		ret = voice_send_dual_control_cmd(v);
++		ddv_voice_event(v->session_id, "dual", ret, v->async_err);
+ 		if (ret < 0) {
+ 			pr_err("Err Dual command failed\n");
+ 			goto fail;
+ 		}
+ 		ret = voice_setup_vocproc(v);
++		ddv_voice_event(v->session_id, "setup", ret, v->async_err);
+ 		if (ret < 0) {
+ 			pr_err("setup voice failed\n");
+ 			goto fail;
+ 		}
+ 
+ 		ret = voice_send_vol_step_cmd(v);
++		ddv_voice_event(v->session_id, "volume", ret, v->async_err);
+ 		if (ret < 0)
+ 			pr_err("voice volume failed\n");
+ 
+@@ -6319,10 +6414,12 @@
+ 				VSS_IVOLUME_DIRECTION_TX,
+ 				v->stream_tx.stream_mute,
+ 				v->stream_tx.stream_mute_ramp_duration_ms);
++		ddv_voice_event(v->session_id, "tx_mute_cmd", ret, v->async_err);
+ 		if (ret < 0)
+ 			pr_err("voice mute failed\n");
+ 
+ 		ret = voice_send_start_voice_cmd(v);
++		ddv_voice_event(v->session_id, "start_result", ret, v->async_err);
+ 		if (ret < 0) {
+ 			pr_err("start voice failed\n");
+ 			goto fail;
+@@ -6337,6 +6434,7 @@
+ 		goto fail;
+ 	}
+ fail:
++	ddv_voice_event(session_id, "exit", ret, v->voc_state);
+ 	mutex_unlock(&v->lock);
+ 	return ret;
+ }
+--- a/sound/soc/msm/qdsp6v2/q6voice.h
++++ b/sound/soc/msm/qdsp6v2/q6voice.h
+@@ -1890,3 +1890,5 @@
+ int voc_set_afe_sidetone(uint32_t session_id, bool sidetone_enable);
+ bool voc_get_afe_sidetone(void);
+ #endif
++
++void ddv_voice_event(u32 sid, const char *stage, int a, int b);
+--- a/sound/soc/msm/qdsp6v2/msm-pcm-voice-v2.c
++++ b/sound/soc/msm/qdsp6v2/msm-pcm-voice-v2.c
+@@ -369,10 +369,17 @@
+ 	else if (substream->stream == SNDRV_PCM_STREAM_CAPTURE)
+ 		ret = msm_pcm_capture_prepare(substream);
+ 
++	ddv_voice_event(0, "pcm_ready_rx_tx", prtd->playback_start, prtd->capture_start);
+ 	if (prtd->playback_start && prtd->capture_start) {
+ 		session_id = get_session_id(prtd);
+-		if (session_id)
+-			voc_start_voice_call(session_id);
++		if (session_id) {
++			int result = voc_start_voice_call(session_id);
++
++			/* Preserve the existing PCM return value during diagnosis. */
++			ddv_voice_event(session_id, "pcm_start_result", result, ret);
++		} else {
++			ddv_voice_event(0, "no_session", -EINVAL, ret);
++		}
+ 	}
+ 	mutex_unlock(&prtd->lock);
+ 

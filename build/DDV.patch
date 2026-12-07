@@ -1,0 +1,71 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 24e9092..f328272 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -32,10 +32,12 @@ DEVICE_MANIFEST_FILE += $(DEVICE_PATH)/manifest.xml
+ DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/framework_compatibility_matrix.xml
+ 
+ # Kernel
+-BOARD_BOOT_HEADER_VERSION := 1
++BOARD_BOOT_HEADER_VERSION := 0
+ BOARD_MKBOOTIMG_ARGS += --header_version $(BOARD_BOOT_HEADER_VERSION)
+ TARGET_KERNEL_CONFIG += vendor/nokia/DDV.config
+-TARGET_NEEDS_DTBOIMAGE := true
++TARGET_FORCE_PREBUILT_KERNEL := true
++TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt-44302/Image.gz-dtb
++BOARD_PREBUILT_DTBOIMAGE := $(DEVICE_PATH)/prebuilt-44302/dtbo.img
+ 
+ # Partitions
+ BOARD_DTBOIMG_PARTITION_SIZE := 10485760
+@@ -54,3 +56,6 @@ BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+ 
+ # Inherit from the proprietary version
+ include vendor/nokia/DDV/BoardConfigVendor.mk
++
++# Experimental ROM: update only the five ROM partitions.
++AB_OTA_PARTITIONS := boot dtbo system vbmeta vendor
+diff --git a/dtbo.mk b/dtbo.mk
+new file mode 100644
+index 0000000..059cc92
+--- /dev/null
++++ b/dtbo.mk
+@@ -0,0 +1,22 @@
++# SPDX-FileCopyrightText: 2026 The LineageOS Project
++# SPDX-License-Identifier: Apache-2.0
++#
++# Упаковка dtbo.img для ядра 4.19, в котором нет цели dtbo.img.
++# Штатный рецепт vendor/lineage/build/tasks/kernel.mk использует
++# $(shell find ...) внутри рецепта; make раскрывает его до выполнения
++# make dtbs, поэтому список .dtbo получается пустым. Здесь поиск
++# выполняется отдельной командой оболочки уже после сборки dtbs.
++
++MKDTBOIMG := $(HOST_OUT_EXECUTABLES)/mkdtboimg$(HOST_EXECUTABLE_SUFFIX)
++
++$(DTBO_OUT):
++	mkdir -p $(DTBO_OUT)
++
++$(BOARD_PREBUILT_DTBOIMAGE): $(DTBO_OUT) $(MKDTBOIMG)
++	@echo "Building dtbo.img (custom package step)"
++	$(hide) find $(DTBO_OUT)/arch/$(KERNEL_ARCH)/boot/dts -type f -name "*.dtbo" -delete 2>/dev/null || true
++	$(call make-dtbo-target,$(KERNEL_DEFCONFIG))
++	$(call make-dtbo-target,$(TARGET_KERNEL_DTB))
++	$(hide) test -n "$$(find $(DTBO_OUT)/arch/$(KERNEL_ARCH)/boot/dts -type f -name '*.dtbo' -print -quit)" || (echo "No .dtbo files found" >&2; exit 1)
++	$(hide) find $(DTBO_OUT)/arch/$(KERNEL_ARCH)/boot/dts -type f -name "*.dtbo" | sort | xargs $(MKDTBOIMG) create $@ --page_size=$(BOARD_KERNEL_PAGESIZE)
++	$(hide) touch -c $(DTBO_OUT)
+diff --git a/lineage_DDV.mk b/lineage_DDV.mk
+index 6b27d77..ed220fa 100644
+--- a/lineage_DDV.mk
++++ b/lineage_DDV.mk
+@@ -3,7 +3,11 @@
+ # SPDX-License-Identifier: Apache-2.0
+ #
+ 
+-# Inherit some common Lineage stuff
++# Evolution X configuration: include Google Play and Google services.
++WITH_GMS := true
++TARGET_USES_MINI_GAPPS := true
++
++# Inherit some common Evolution X configuration
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)

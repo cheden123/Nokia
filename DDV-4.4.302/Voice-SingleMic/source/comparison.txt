@@ -1,0 +1,40 @@
+MTP_Bluetooth_cal.acdb [('MODIFIED', 19, 18)]
+MTP_General_cal.acdb [('MODIFIED', 17, 18)]
+MTP_Global_cal.acdb [('MODIFIED', 17, 18)]
+MTP_Handset_cal.acdb [('MODIFIED', 17, 18)]
+MTP_Hdmi_cal.acdb [('MODIFIED', 17, 18)]
+MTP_Headset_cal.acdb [('MODIFIED', 17, 18)]
+MTP_Speaker_cal.acdb [('ACGICDFT', 1808, 1964), ('ACGICDOT', 4700, 4780), ('ACGILUT0', 5884, 5884), ('DATAPOOL', 166904, 167172), ('DPROPLUT', 3904, 3904), ('MODIFIED', 19, 18)]
+ACDB 7 properties changed []
+  0x113af 0x10f8b pairs []
+  0x113af 0x10f8b pairs []
+ACDB 41 properties changed []
+  0x113af 0x10f74 pairs [(7,), (9,), (10,)]
+  0x113af 0x10f74 pairs [(7,), (9,), (10,)]
+ACDB 4 properties changed []
+  0x113af 0x10f89 pairs [(7,), (18,), (10,), (45,), (20,)]
+  0x113af 0x10f89 pairs [(7,), (18,), (10,), (45,), (20,)]
+ACDB 14 properties changed []
+  0x113af 0x10f8b pairs []
+  0x113af 0x10f8b pairs []
+ACDB 43 properties changed []
+  0x113af 0x10f74 pairs [(15,), (14,), (10,), (9,), (101,), (150,)]
+  0x113af 0x10f74 pairs [(15,), (14,), (10,), (9,), (101,), (150,)]
+ACDB 11 properties changed ['0x113ad']
+  0x113af 0x10f89 pairs [(14,), (15,), (101,), (150,)]
+  0x113af 0x10f89 pairs [(14,), (15,), (101,), (150,)]
+Mixer changes ['audio-record-voip', 'echo-reference-voip', 'echo-reference-voip handset', 'echo-reference-voip speaker']
+3ed205fbb23227f8e0f19ca0006589f4747d8b1ef781f6f84beb79c13386f480 los/acdbdata/MTP/MTP_Bluetooth_cal.acdb
+ff4024ac7826b682ef34c8553e0f9b6ca729f779359fb6181cba2dc06e8f8f96 los/acdbdata/MTP/MTP_General_cal.acdb
+21e1c5829134dde69434c5bb0af9ec41802692bbf0838c834873fa4e2eb2cbfd los/acdbdata/MTP/MTP_Global_cal.acdb
+9c5c469880c51fb843f614b4a357a4f9a3a129aafe67c991c42da3d601ff927b los/acdbdata/MTP/MTP_Handset_cal.acdb
+cdd5b7236e3f08f2c2c10d49f82a71b405457e710d560e806bf768f13df714a1 los/acdbdata/MTP/MTP_Hdmi_cal.acdb
+2c5a5686c3a505a58749843d0167e3c1cb8911c92238e59db9a480d91e9e21b6 los/acdbdata/MTP/MTP_Headset_cal.acdb
+dc8429077f4dc41d924e0b293a2bca8369f4232feb4902aa688e3b877aed445d los/acdbdata/MTP/MTP_Speaker_cal.acdb
+4399898f8a1e5124c86946fc5a009616cfdc2125d8ce983e2816e92e986232be evo/acdbdata/MTP/MTP_Bluetooth_cal.acdb
+f43bff0e34f434e294b0812eaf0e522c5491e0ab2036d38f42683f85a41660ad evo/acdbdata/MTP/MTP_General_cal.acdb
+1114645306c38065d17ac734872e5e4368df54a3235ad159cc5ec04d4d043388 evo/acdbdata/MTP/MTP_Global_cal.acdb
+5104a7e92d63128c83dd3cb0a7b10b5396fcbcdd97f9e26f79d85e1301cd51af evo/acdbdata/MTP/MTP_Handset_cal.acdb
+f1e69c77d516a94b7a403046617ee9d1cdd7336a51bc517dc3057b5d6abd3814 evo/acdbdata/MTP/MTP_Hdmi_cal.acdb
+60facb199eececa43f8dc6a6bc45dba2200978af8f595f22730486e72f921a10 evo/acdbdata/MTP/MTP_Headset_cal.acdb
+fb177a156543080173bbaa7d4f02c8628222e576614e126e06a353a0d38a05c4 evo/acdbdata/MTP/MTP_Speaker_cal.acdb

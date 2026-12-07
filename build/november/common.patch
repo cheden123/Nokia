@@ -1,0 +1,24 @@
+diff --git a/common.mk b/common.mk
+index 1de926e..f1aa0f3 100644
+--- a/common.mk
++++ b/common.mk
+@@ -255,7 +255,6 @@ PRODUCT_COPY_FILES += \
+ # Soong
+ PRODUCT_SOONG_NAMESPACES += \
+     $(LOCAL_PATH) \
+-    hardware/samsung \
+     hardware/google/interfaces \
+     hardware/google/pixel \
+     hardware/lineage/interfaces/power-libperfmgr \
+diff --git a/sepolicy/vendor/property_contexts b/sepolicy/vendor/property_contexts
+index 239a4b0..bc95298 100644
+--- a/sepolicy/vendor/property_contexts
++++ b/sepolicy/vendor/property_contexts
+@@ -8,7 +8,6 @@ ro.camera.                                  u:object_r:vendor_camera_prop:s0
+ ro.vendor.camera.			    u:object_r:vendor_camera_prop:s0
+ persist.camera.                             u:object_r:vendor_camera_prop:s0
+ persist.fih.camera.			    u:object_r:vendor_camera_prop:s0
+-vendor.camera.skip_unconfigure.packagelist  u:object_r:vendor_camera_prop:s0
+ 
+ # Display
+ sdm.disable_hdr_lut_gen                 u:object_r:vendor_display_prop:s0

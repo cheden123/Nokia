@@ -1,0 +1,19 @@
+DDV cellular single mic: %s
+DDV primary voice capture: handset-mic
+DDV primary voice capture: rate=%u channels=%u usecase=%d
+DDV cellular single mic: %s
+DDV primary voice capture: handset-mic
+DDV primary voice capture: rate=%u channels=%u usecase=%d
+vendor.audio.feature.compr_voip.enable=false
+vendor.voice.path.for.pcm.voip=false
+Pass 1: Checking inodes, blocks, and sizes
+Pass 2: Checking directory structure
+Pass 3: Checking directory connectivity
+Pass 4: Checking reference counts
+Pass 5: Checking group summary information
+vendor: 2464/48384 files (1.1% non-contiguous), 125078/193485 blocks
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes

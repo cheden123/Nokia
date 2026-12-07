@@ -1,0 +1,76 @@
+diff --git a/mm-video-v4l2/vidc/common/Android.bp b/mm-video-v4l2/vidc/common/Android.bp
+index d3518ce..e819c31 100644
+--- a/mm-video-v4l2/vidc/common/Android.bp
++++ b/mm-video-v4l2/vidc/common/Android.bp
+@@ -12,6 +12,7 @@ cc_library_static {
+         "-Werror",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+     ],
+ 
+     header_libs: [
+diff --git a/mm-video-v4l2/vidc/vdec/Android.bp b/mm-video-v4l2/vidc/vdec/Android.bp
+index 9155432..e7386d3 100644
+--- a/mm-video-v4l2/vidc/vdec/Android.bp
++++ b/mm-video-v4l2/vidc/vdec/Android.bp
+@@ -16,6 +16,7 @@ cc_library_shared {
+         "-Wno-parentheses",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+         "-D_MSM8974_",
+         "-D_QUERY_DISP_RES_",
+         "-DADAPTIVE_PLAYBACK_SUPPORTED",
+@@ -43,6 +44,7 @@ cc_library_shared {
+         "libnativebase_headers",
+         "libomxcommon_headers",
+         "libomxcore_headers",
++        "libion_headers",
+         "libomxvdec_headers",
+         "libutils_headers",
+         "media_plugin_headers",
+diff --git a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+index de3a9c2..a830532 100644
+--- a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
++++ b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+@@ -68,6 +68,7 @@ static ptrdiff_t x;
+ 
+ #ifdef USE_ION
+ #include <linux/msm_ion.h>
++#include <linux/ion.h>
+ //#include <binder/MemoryHeapIon.h>
+ //#else
+ #endif
+diff --git a/mm-video-v4l2/vidc/venc/Android.bp b/mm-video-v4l2/vidc/venc/Android.bp
+index d907835..fe0511b 100644
+--- a/mm-video-v4l2/vidc/venc/Android.bp
++++ b/mm-video-v4l2/vidc/venc/Android.bp
+@@ -12,6 +12,7 @@ cc_library_shared {
+         "-Werror",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+         "-D_MSM8974_",
+         "-DMAX_RES_1080P",
+         "-DMAX_RES_1080P_EBI",
+@@ -41,6 +42,7 @@ cc_library_shared {
+         "libc2dcolorconvert_headers",
+         "libomxcommon_headers",
+         "libomxcore_headers",
++        "libion_headers",
+         "libomxvenc_headers",
+         "libstagefrighthw_headers",
+         "media_plugin_headers",
+diff --git a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+index 699e1b9..9dc4129 100644
+--- a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
++++ b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+@@ -36,6 +36,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <stdio.h>
+ #ifdef USE_ION
+ #include <linux/msm_ion.h>
++#include <linux/ion.h>
+ #endif
+ 
+ #ifdef _ANDROID_

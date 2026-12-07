@@ -1,0 +1,5 @@
+device/nokia/DDV 6bc244ae8fc32cfe83208d16d9eecb50b5a37192
+device/nokia/sdm660-common 4d58f8a5a50c54db58faf502fa57fe616cc3b86c
+hardware/qcom-caf/msm8998/audio 717b078e6fa14e118c281b6a4eb61a1322652611
+vendor/nokia/DDV a38dd1de041a8f234509d52678fa5dfb1d9a5b16
+vendor/nokia/sdm660-common 7834ff6a943744e1f556dd957c23d2ae8e193ff7

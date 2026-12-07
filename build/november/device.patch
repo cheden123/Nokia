@@ -1,0 +1,28 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+index 24e9092..4f64457 100644
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -54,3 +54,6 @@ BOARD_AVB_MAKE_VBMETA_IMAGE_ARGS += --flags 3
+ 
+ # Inherit from the proprietary version
+ include vendor/nokia/DDV/BoardConfigVendor.mk
++
++# Experimental ROM: update only the five ROM partitions.
++AB_OTA_PARTITIONS := boot dtbo system vbmeta vendor
+diff --git a/lineage_DDV.mk b/lineage_DDV.mk
+index 6b27d77..ed220fa 100644
+--- a/lineage_DDV.mk
++++ b/lineage_DDV.mk
+@@ -3,7 +3,11 @@
+ # SPDX-License-Identifier: Apache-2.0
+ #
+ 
+-# Inherit some common Lineage stuff
++# Evolution X configuration: include Google Play and Google services.
++WITH_GMS := true
++TARGET_USES_MINI_GAPPS := true
++
++# Inherit some common Evolution X configuration
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+ $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)

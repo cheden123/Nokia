@@ -1,0 +1,9 @@
+aa2e64ede660a081ad9083017f48a50f9907283f7709ef79be3ebfc849662091  checkfile
+0253746665354585b75009fbb9de40ccb0b146bf45991a398c14068f2a1efdb1  checkfile
+bd8ce5e7636453a46864def2793c9b026cd3f9ed9cc585f0e14722e0bb3153c2  checkfile
+vendor: 2464/48384 files (1.1% non-contiguous), 125078/193485 blocks
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28479488 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes

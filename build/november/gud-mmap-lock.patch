@@ -1,0 +1,62 @@
+diff --git a/drivers/gud/MobiCoreDriver/mmu.c b/drivers/gud/MobiCoreDriver/mmu.c
+index 5d20a6f67..850ae8f00 100644
+--- a/drivers/gud/MobiCoreDriver/mmu.c
++++ b/drivers/gud/MobiCoreDriver/mmu.c
+@@ -460,7 +460,7 @@ struct tee_mmu *tee_mmu_create(struct mm_struct *mm,
+ 			long gup_ret;
+ 
+ 			/* Buffer was allocated in user space */
+-			down_read(&mm->mmap_sem);
++			down_read(&mm->mmap_lock);
+ 			/*
+ 			 * Always try to map read/write from a Linux PoV, so
+ 			 * Linux creates (page faults) the underlying pages if
+@@ -478,7 +478,7 @@ struct tee_mmu *tee_mmu_create(struct mm_struct *mm,
+ 							   (uintptr_t)reader,
+ 							   nr_pages, 0, pages);
+ 			}
+-			up_read(&mm->mmap_sem);
++			up_read(&mm->mmap_lock);
+ 			if (gup_ret < 0) {
+ 				ret = gup_ret;
+ 				mc_dev_err(ret, "failed to get user pages @%p",
+diff --git a/drivers/gud/MobiCoreDriver/session.c b/drivers/gud/MobiCoreDriver/session.c
+index 2facf8bc5..daff66fda 100644
+--- a/drivers/gud/MobiCoreDriver/session.c
++++ b/drivers/gud/MobiCoreDriver/session.c
+@@ -165,7 +165,7 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
+ 	if (!buf)
+ 		return -ENOMEM;
+ 
+-	down_read(&mm->mmap_sem);
++	down_read(&mm->mmap_lock);
+ 	if (!mm->exe_file) {
+ 		ret = -ENOENT;
+ 		goto end;
+@@ -217,7 +217,7 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
+ err_desc:
+ 	crypto_free_shash(tfm);
+ end:
+-	up_read(&mm->mmap_sem);
++	up_read(&mm->mmap_lock);
+ 	free_page((unsigned long)buf);
+ 
+ 	return ret;
+@@ -238,7 +238,7 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
+ 	if (!buf)
+ 		return -ENOMEM;
+ 
+-	down_read(&mm->mmap_sem);
++	down_read(&mm->mmap_lock);
+ 	if (!mm->exe_file) {
+ 		ret = -ENOENT;
+ 		goto end;
+@@ -282,7 +282,7 @@ static int hash_path_and_data(struct task_struct *task, u8 *hash,
+ 	crypto_free_hash(desc.tfm);
+ 
+ end:
+-	up_read(&mm->mmap_sem);
++	up_read(&mm->mmap_lock);
+ 	free_page((unsigned long)buf);
+ 
+ 	return ret;

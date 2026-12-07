@@ -1,0 +1,94 @@
+diff --git a/audio_hw.c b/audio_hw.c
+index 58339bd..273b500 100644
+--- a/audio_hw.c
++++ b/audio_hw.c
+@@ -69,6 +69,7 @@
+ #include <audio_effects/effect_ns.h>
+ #include <audio_utils/format.h>
+ #include "audio_hw.h"
++#include "ddv_voice_capture.h"
+ #include "audio_perf.h"
+ #include "platform_api.h"
+ #include <platform.h>
+@@ -3062,7 +3063,7 @@ int start_input_stream(struct stream_in *in)
+         ret = pcm_prepare(in->pcm);
+         ATRACE_END();
+         if (ret < 0) {
+-            ALOGE("%s: pcm_prepare returned %d", __func__, ret);
++            ALOGE("%s: pcm_prepare returned %d: %s", __func__, ret, pcm_get_error(in->pcm));
+             pcm_close(in->pcm);
+             in->pcm = NULL;
+             goto error_open;
+@@ -9010,6 +9011,7 @@ static int adev_open_input_stream(struct audio_hw_device *dev,
+         in->af_period_multiplier = 1;
+     } else if (in->source == AUDIO_SOURCE_VOICE_COMMUNICATION &&
+                (!voice_extn_is_compress_voip_supported()) &&
++               !ddv_primary_voice_input(in->source, in->device) &&
+                in->flags & AUDIO_INPUT_FLAG_VOIP_TX &&
+                (config->sample_rate == 8000 ||
+                 config->sample_rate == 16000 ||
+@@ -9070,7 +9072,10 @@ static int adev_open_input_stream(struct audio_hw_device *dev,
+             in->config.period_size = buffer_size / frame_size;
+             in->af_period_multiplier = 1;
+ 
+-            if (in->source == AUDIO_SOURCE_VOICE_COMMUNICATION) {
++            if (ddv_primary_voice_input(in->source, in->device)) {
++                ALOGI("DDV primary voice capture: rate=%u channels=%u usecase=%d",
++                      config->sample_rate, (unsigned)channel_count, in->usecase);
++            } else if (in->source == AUDIO_SOURCE_VOICE_COMMUNICATION) {
+                 /* optionally use VOIP usecase depending on config(s) */
+                 ret = adev_update_voice_comm_input_stream(in, config);
+             }
+diff --git a/msm8974/platform.c b/msm8974/platform.c
+index e695f35..fa43705 100644
+--- a/msm8974/platform.c
++++ b/msm8974/platform.c
+@@ -35,6 +35,7 @@
+ #include <cutils/properties.h>
+ #include <cutils/str_parms.h>
+ #include <audio_hw.h>
++#include "../ddv_voice_capture.h"
+ #include <platform_api.h>
+ #include <pthread.h>
+ #include <unistd.h>
+@@ -6761,8 +6762,16 @@ snd_device_t platform_get_input_snd_device(void *platform,
+         in_device = ((out_device == AUDIO_DEVICE_NONE) ?
+                       AUDIO_DEVICE_IN_BUILTIN_MIC : in_device) & ~AUDIO_DEVICE_BIT_IN;
+ 
+-        if (in)
++        if (in && in->usecase == USECASE_AUDIO_RECORD &&
++            (in_device == (AUDIO_DEVICE_IN_BUILTIN_MIC & ~AUDIO_DEVICE_BIT_IN) ||
++             in_device == (AUDIO_DEVICE_IN_BACK_MIC & ~AUDIO_DEVICE_BIT_IN)) &&
++            ddv_primary_voice_input(source, in->device)) {
++            // Reuse the recorder microphone and ACDB 4 on handset and speaker.
++            snd_device = SND_DEVICE_IN_HANDSET_MIC;
++            ALOGI("DDV primary voice capture: handset-mic");
++        } else if (in) {
+             snd_device = get_snd_device_for_voice_comm(my_data, in, out_device, in_device);
++        }
+     } else if (source == AUDIO_SOURCE_MIC) {
+         if (in_device & AUDIO_DEVICE_IN_BUILTIN_MIC &&
+                 channel_count == 1 ) {
+diff --git a/ddv_voice_capture.h b/ddv_voice_capture.h
+new file mode 100644
+index 0000000..d968285
+--- /dev/null
++++ b/ddv_voice_capture.h
+@@ -0,0 +1,17 @@
++#pragma once
++#include <cutils/properties.h>
++#include <string.h>
++
++// DDV's internal codec uses the primary capture path for the built-in mic.
++// Keep the framework source intact for permissions and call accounting.
++static inline bool ddv_primary_voice_input(audio_source_t source, audio_devices_t device)
++{
++    char product[PROPERTY_VALUE_MAX];
++    if (source != AUDIO_SOURCE_VOICE_COMMUNICATION ||
++        (device != AUDIO_DEVICE_IN_BUILTIN_MIC && device != AUDIO_DEVICE_IN_BACK_MIC &&
++         device != AUDIO_DEVICE_IN_DEFAULT && device != AUDIO_DEVICE_NONE))
++        return false;
++    property_get("ro.product.vendor.device", product, "");
++    return !strcmp(product, "DDV") &&
++           !property_get_bool("vendor.audio.feature.compr_voip.enable", false);
++}

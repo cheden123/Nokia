@@ -1,0 +1,20 @@
+--- original	2026-12-07 23:05:50.779652243 +0500
++++ modified	2026-12-07 23:05:50.802543837 +0500
+@@ -49,7 +49,7 @@
+ vendor.audio.feature.audiozoom.enable=false
+ vendor.audio.feature.battery_listener.enable=false
+ vendor.audio.feature.compr_cap.enable=false
+-vendor.audio.feature.compr_voip.enable=true
++vendor.audio.feature.compr_voip.enable=false
+ vendor.audio.feature.compress_in.enable=false
+ vendor.audio.feature.compress_meta_data.enable=true
+ vendor.audio.feature.concurrent_capture.enable=false
+@@ -101,7 +101,7 @@
+ vendor.audio.use.sw.ape.decoder=true
+ vendor.audio.volume.headset.gain.depcal=true
+ vendor.audio_hal.period_size=192
+-vendor.voice.path.for.pcm.voip=true
++vendor.voice.path.for.pcm.voip=false
+ # Bluetooth
+ bluetooth.device.class_of_device=90,2,12
+ bluetooth.hardware.power.operating_voltage_mv=3300

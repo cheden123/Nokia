@@ -1,0 +1,11 @@
+--- a/mixer_paths.xml
++++ b/mixer_paths.xml
+@@ -2664,4 +2664,8 @@
+         <ctl name="MultiMedia2 Mixer USB_AUDIO_TX" value="1" />
+     </path>
+ 
++    <path name="audio-record-voip"><path name="audio-record" /></path>
++    <path name="echo-reference-voip"><path name="echo-reference" /></path>
++    <path name="echo-reference-voip handset"><path name="echo-reference" /></path>
++    <path name="echo-reference-voip speaker"><path name="echo-reference" /></path>
+ </mixer>

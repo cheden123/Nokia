@@ -1,0 +1,13 @@
+*.img
+*.zip
+*.zst
+*.pem
+*.key
+*.p12
+*.jks
+*.apk
+*.log
+voice-*.txt
+PhoneBackup/
+.env*
+__pycache__/

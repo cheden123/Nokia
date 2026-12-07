@@ -1,0 +1,29 @@
+bae8a6021268f42197804d1719f698d738f5c21a1123a3425ea94f5ebe870592  los/lib-libacdbloader.so
+5cd7da15744a8f85bc265b357863483a8b41d484cb5e0dd79bc8bbcd5633155b  los/lib-libaudcal.so
+5cb3bc13b76fe474337df360093e59485000c68182a44b21b2f8ba25b4e9013d  los/lib-libacdbrtac.so
+8d0e898697d840d3c25977abbf2dc742121478ad49ed10d6a132e941e1878775  los/lib64-libacdbloader.so
+21ba05beb1f1713a5173fcd54e2f88a340e873bc1e1d0b5175d86e08159a0bec  los/lib64-libaudcal.so
+bda0d4e817794eed1f640590202b9d58388c0b1f3319eee51c25b0522b617a4a  los/lib64-libacdbrtac.so
+bd72108da3822ff8a05ac4bcceb31b02a3295b42671f4521f1f01def27b53114  evo/lib-libacdbloader.so
+482d297ad39e2610cbd4ad8f604e5945e98371637de69a8c1f693798260cbe93  evo/lib-libaudcal.so
+9ffa968feb9b93e87859dbe8a78a93e9d431bb679e2f3c3d90653d635d51fdfa  evo/lib-libacdbrtac.so
+absent evo/lib64-libacdbloader.so
+absent evo/lib64-libaudcal.so
+absent evo/lib64-libacdbrtac.so
+--- los.voiceprops	2026-12-08 00:36:10.062000283 +0500
++++ evo.voiceprops	2026-12-08 00:36:14.240134665 +0500
+@@ -1,9 +1,7 @@
+-vendor.voice.path.for.pcm.voip=true
+-vendor.audio.feature.compr_voip.enable=true
+-vendor.audio.feature.fluence.enable=true
+-ro.vendor.audio.sdk.fluencetype=fluencepro
+-persist.vendor.audio.fluence.voicecall=true
+-persist.vendor.audio.fluence.voicerec=true
+ persist.vendor.audio.fluence.speaker=true
+-ro.vendor.audio.sdk.fluencetype=none
++persist.vendor.audio.fluence.voicecall=true
++persist.vendor.audio.fluence.voicerec=false
+ ro.vendor.audio.sdk.fluencetype=fluence
++vendor.audio.feature.compr_voip.enable=false
++vendor.audio.feature.fluence.enable=true
++vendor.voice.path.for.pcm.voip=false
