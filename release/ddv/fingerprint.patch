@@ -1,0 +1,23 @@
+--- a/Fingerprint.h
++++ b/Fingerprint.h
+@@ -22,6 +22,7 @@
+ 
+ class Fingerprint : public BnFingerprint {
+   public:
++    bool ready() const { return mDevice != nullptr; }
+     Fingerprint(std::shared_ptr<FingerprintConfig> config);
+     ~Fingerprint();
+ 
+--- a/service.cpp
++++ b/service.cpp
+@@ -21,6 +21,10 @@
+     config->init();
+ 
+     std::shared_ptr<Fingerprint> fingerprint = ndk::SharedRefBase::make<Fingerprint>(config);
++    if (!fingerprint->ready()) {
++        LOG(ERROR) << "DDV fingerprint HAL unavailable, waiting for init retry";
++        return EXIT_FAILURE;
++    }
+ 
+     const std::string instance = std::string() + Fingerprint::descriptor + "/default";
+     binder_status_t status =

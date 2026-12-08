@@ -1,5 +1,7 @@
 # Evolution X 15 для Nokia 7.2 (DDV)
 
+**[Установочные комплекты Fastboot](release/ddv/README.md)** подготовлены для v2.1 и v2.2. В v2.2 изменён запуск службы отпечатка и отключена по умолчанию подмена профиля Google Play Services. [Текущий результат проверки](PROJECT_HISTORY.md). Образы остаются на ПК владельца.
+
 **Основная рабочая сборка с 8 декабря 2026 года — [Video-V4L2 v2.1](WORKING.md) с ядром Voice-CVP v4.** На Nokia 7.2 проверены фото и видео с обеих камер, воспроизведение со звуком, сотовый звонок, громкая связь и MAX. Сборка установлена в слоте A.
 
 [Выпуск на GitHub](https://github.com/cheden123/Nokia/releases/tag/ddv-video-v4l2-v2.1) · [Контрольные суммы комплекта](DDV-4.4.302/Video-V4L2-v2/v2.1/WORKING-SHA256SUMS) · [История испытаний](PROJECT_HISTORY.md)
