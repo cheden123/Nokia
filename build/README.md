@@ -1,6 +1,6 @@
 # Основа порта
 
-Для [Video-V4L2 v2](../DDV-4.4.302/Video-V4L2-v2/README.md) нужны обе архитектуры libOmxVdec, libOmxVenc и libgrallocutils. Сохранить ядро Voice-CVP v4 и изменения Camera-ION. При полной сборке OTA отдельно проверить выбор заголовков 4.4 и перенос всех шести библиотек.
+Основой дальнейших изменений служит [Video-V4L2 v2.1](../WORKING.md). Для [сборки](../DDV-4.4.302/Video-V4L2-v2/README.md) нужны обе архитектуры libOmxVdec, libOmxVenc и libgrallocutils. Сохранить ядро Voice-CVP v4 и изменения Camera-ION. При полной сборке OTA проверить заголовки 4.4 и перенос всех шести библиотек с исходными метками SELinux. Для libgrallocutils обязателен тип same_process_hal_file.
 
 Для [Video-V4L2 v1](../DDV-4.4.302/Video-V4L2/README.md) сохранить boot Voice-CVP v4 и взять vendor Camera-ION v1 за основу. Обе версии libOmxVenc требуют заголовков ядра 4.4. При полной сборке OTA повторно включить эти библиотеки и проверить номера команд.
 
