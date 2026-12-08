@@ -9,11 +9,27 @@ Nokia 7.2 DDV, Evolution X 10.23, Android 15, ядро Voice-CVP v4
 Если эта версия уже работает, повторная установка не нужна.
 
 Нужны adb.exe и fastboot.exe в C:\ADB. Откройте PowerShell в папке архива.
+Для перехода с проверенной v2.3 на v2.4 достаточно vendor_a и vbmeta_a.
+Сначала восстановите USB на ПК и сохраните комплект v2.3 для возврата.
+Убедитесь, что boot, dtbo и system совпадают с установленной v2.3.
+При подключении по Wi-Fi Fastboot недоступен. Используйте USB.
+Для обновления только двух разделов после проверки сумм выполните
+
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-DDV.ps1 -Install -VendorOnly
+
+Подтверждения MATCH и DDV-A. Не запускайте затем полную установку.
+Для возврата из Fastboot проверьте слот A и суммы файлов комплекта v2.3.
+Из папки v2.3 выполните по очереди, останавливаясь при любой ошибке
+
+C:\ADB\fastboot.exe -S 256M flash vendor_a vendor.img
+C:\ADB\fastboot.exe flash vbmeta_a vbmeta.img
+C:\ADB\fastboot.exe reboot
+
 Проверка всех пяти образов без записи
 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-DDV.ps1
 
-Установка из запущенного Android с разрешённой отладкой по USB
+Полная запись пяти разделов из запущенного Android с отладкой по USB
 
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-DDV.ps1 -Install
 

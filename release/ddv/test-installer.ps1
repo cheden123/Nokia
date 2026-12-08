@@ -31,21 +31,26 @@ foreach($p in 'boot','dtbo','system','vendor','vbmeta'){
  Set-Content $path $p -Encoding ascii
  Add-Content $manifest ((Get-FileHash $path).Hash+"  $p.img") -Encoding ascii
 }
-function Read-Host { 'DDV-A' }
+function Read-Host { if($args[0] -like 'Confirm*'){if($env:DDV_FAIL -eq 'cancel'){'NO'}else{'MATCH'}}else{'DDV-A'} }
 $script=Join-Path $t.FullName Install-DDV.ps1
 & $script -PlatformTools $t.FullName
 if(Test-Path $env:DDV_LOG){throw 'Verification contacted a device'}
-foreach($case in 'success','current-slot','unlocked','partition-size:vbmeta_a','write','hash'){
+foreach($case in 'success','pair','cancel','wireless','current-slot','unlocked','partition-size:vbmeta_a','write','hash'){
  $env:DDV_FAIL=$case
  Set-Content $env:DDV_LOG ''
  if($case -eq 'hash'){Add-Content (Join-Path $t.FullName vendor.img) 'bad'}
  $failed=$false
- try { & $script -Install -PlatformTools $t.FullName } catch {$failed=$true;Write-Host $_}
+ $opts=@{}
+ if($case -in 'pair','cancel','wireless'){$opts.VendorOnly=$true}
+ if($case -eq 'wireless'){$opts.Serial='192.0.2.1:12345'}
+ try { & $script -Install -PlatformTools $t.FullName @opts } catch {$failed=$true;Write-Host $_}
  $calls=Get-Content $env:DDV_LOG
  $writes=@($calls | Where-Object {$_ -match ' flash '})
- $expected=if($case -eq 'success'){5}elseif($case -eq 'write'){4}else{0}
- if($failed -ne ($case -ne 'success') -or $writes.Count -ne $expected){throw "Failed $case"}
- if($case -eq 'success' -and $calls[-1] -ne '-s TEST reboot'){throw 'Missing reboot'}
- if($case -ne 'success' -and ($calls -contains '-s TEST reboot')){throw 'Unexpected reboot'}
+ $expected=if($case -eq 'success'){5}elseif($case -eq 'pair'){2}elseif($case -eq 'write'){4}else{0}
+ $ok=$case -in 'success','pair'
+ if($failed -eq $ok -or $writes.Count -ne $expected){throw "Failed $case"}
+ if($case -eq 'pair' -and ($writes[0] -notmatch ' flash vendor_a ' -or $writes[1] -notmatch ' flash vbmeta_a ')){throw 'Wrong partitions'}
+ if($ok -and $calls[-1] -ne '-s TEST reboot'){throw 'Missing reboot'}
+ if(!$ok -and ($calls -contains '-s TEST reboot')){throw 'Unexpected reboot'}
  Write-Host "PASS $case"
 }

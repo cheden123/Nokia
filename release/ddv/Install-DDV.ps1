@@ -1,4 +1,4 @@
-param([switch]$Install,[string]$Serial,[string]$PlatformTools='C:\ADB')
+param([switch]$Install,[string]$Serial,[string]$PlatformTools='C:\ADB',[switch]$VendorOnly)
 $ErrorActionPreference='Stop'
 $parts=@('boot','dtbo','system','vendor','vbmeta')
 $lines=@(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'SHA256SUMS'))
@@ -21,6 +21,7 @@ if(!$Serial){
     if($ids.Count -ne 1){throw 'Connect one authorized Nokia over USB'}
     $Serial=$ids[0]
 }
+if($Serial -match ':|_adb-tls-'){throw 'Fastboot needs USB. Specify the USB serial, not wireless ADB.'}
 function Prop($key){
     $v=& $adb -s $Serial shell getprop $key
     if($LASTEXITCODE){throw "ADB failed for $key"}
@@ -30,7 +31,12 @@ if((Prop 'ro.product.device') -notin @('DDV','DDV_sprout') -or
    (Prop 'ro.boot.slot_suffix') -ne '_a' -or (Prop 'ro.build.version.sdk') -ne '35'){
     throw 'Requires the existing DDV Android 15 port running in slot A'
 }
-Write-Host "Target $Serial. Back up your data. This replaces boot_a, dtbo_a, system_a, vendor_a and vbmeta_a."
+if($VendorOnly){
+    $parts=@('vendor','vbmeta')
+    Write-Host 'Only for matching boot, dtbo and system (DDV v2.3 to v2.4 or back).'
+    if((Read-Host 'Confirm the installed base matches by typing MATCH') -cne 'MATCH'){throw 'Cancelled'}
+}
+Write-Host "Target $Serial. Back up your data. Replacing slot A partitions: $($parts -join ', ')."
 if((Read-Host 'Type DDV-A to proceed') -cne 'DDV-A'){throw 'Cancelled'}
 & $adb -s $Serial reboot bootloader
 if($LASTEXITCODE){throw 'Cannot enter bootloader'}
