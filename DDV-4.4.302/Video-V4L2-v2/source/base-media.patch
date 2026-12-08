@@ -1,0 +1,260 @@
+diff --git a/mm-video-v4l2/vidc/common/Android.bp b/mm-video-v4l2/vidc/common/Android.bp
+index d3518ce..e819c31 100644
+--- a/mm-video-v4l2/vidc/common/Android.bp
++++ b/mm-video-v4l2/vidc/common/Android.bp
+@@ -12,6 +12,7 @@ cc_library_static {
+         "-Werror",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+     ],
+ 
+     header_libs: [
+diff --git a/mm-video-v4l2/vidc/vdec/Android.bp b/mm-video-v4l2/vidc/vdec/Android.bp
+index 9155432..e7386d3 100644
+--- a/mm-video-v4l2/vidc/vdec/Android.bp
++++ b/mm-video-v4l2/vidc/vdec/Android.bp
+@@ -16,6 +16,7 @@ cc_library_shared {
+         "-Wno-parentheses",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+         "-D_MSM8974_",
+         "-D_QUERY_DISP_RES_",
+         "-DADAPTIVE_PLAYBACK_SUPPORTED",
+@@ -43,6 +44,7 @@ cc_library_shared {
+         "libnativebase_headers",
+         "libomxcommon_headers",
+         "libomxcore_headers",
++        "libion_headers",
+         "libomxvdec_headers",
+         "libutils_headers",
+         "media_plugin_headers",
+diff --git a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+index de3a9c2..d912399 100644
+--- a/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
++++ b/mm-video-v4l2/vidc/vdec/inc/omx_vdec.h
+@@ -68,6 +68,7 @@ static ptrdiff_t x;
+ 
+ #ifdef USE_ION
+ #include <linux/msm_ion.h>
++#include <linux/ion.h>
+ //#include <binder/MemoryHeapIon.h>
+ //#else
+ #endif
+@@ -1358,12 +1359,22 @@ class omx_vdec: public qc_omx_component
+                 unsigned char *pmem_baseaddress[MAX_COUNT];
+                 int pmem_fd[MAX_COUNT];
+                 OMX_ERRORTYPE cache_ops(unsigned int index, unsigned int cmd);
++#ifdef _TARGET_KERNEL_VERSION_49_
++                /* В ION 4.19 нет legacy ioctl очистки кэша. */
++                inline OMX_ERRORTYPE cache_clean_buffer(unsigned int) {
++                    return OMX_ErrorNone;
++                }
++                inline OMX_ERRORTYPE cache_clean_invalidate_buffer(unsigned int) {
++                    return OMX_ErrorNone;
++                }
++#else
+                 inline OMX_ERRORTYPE cache_clean_buffer(unsigned int index) {
+                     return cache_ops(index, ION_IOC_CLEAN_CACHES);
+                 }
+                 OMX_ERRORTYPE cache_clean_invalidate_buffer(unsigned int index) {
+                     return cache_ops(index, ION_IOC_CLEAN_INV_CACHES);
+                 }
++#endif
+         };
+ #if  defined (_MSM8960_) || defined (_MSM8974_)
+         allocate_color_convert_buf client_buffers;
+diff --git a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+index 3380d77..8e8c822 100644
+--- a/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
++++ b/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+@@ -131,6 +131,21 @@ extern "C" {
+ #define ION_FLAG_CP_PIXEL 0
+ #endif
+ 
++#ifdef _TARGET_KERNEL_VERSION_49_
++/* Совместимость с ION ядра 4.19: secure-аллокации помечаются флагом,
++ * отдельного ION_IOMMU_HEAP_ID в msm_ion.h больше нет. */
++#ifndef ION_SECURE
++#define ION_SECURE ION_FLAG_SECURE
++#endif
++#ifndef ION_IOMMU_HEAP_ID
++#define ION_IOMMU_HEAP_ID ION_CP_MM_HEAP_ID
++#endif
++/* В videodev2.h 4.19 этот флаг называется иначе. */
++#ifndef V4L2_QCOM_BUF_DATA_CORRUPT
++#define V4L2_QCOM_BUF_DATA_CORRUPT V4L2_BUF_FLAG_DATA_CORRUPT
++#endif
++#endif
++
+ #ifdef SLAVE_SIDE_CP
+ #define MEM_HEAP_ID ION_CP_MM_HEAP_ID
+ #define SECURE_ALIGN SZ_1M
+@@ -4110,6 +4125,9 @@ OMX_ERRORTYPE  omx_vdec::get_parameter(OMX_IN OMX_HANDLETYPE     hComp,
+                         pParam->eLevel = OMX_VIDEO_AVCLevel52;
+                         break;
+ #ifdef _TARGET_KERNEL_VERSION_49_
++                    case V4L2_MPEG_VIDEO_H264_LEVEL_6_0:
++                    case V4L2_MPEG_VIDEO_H264_LEVEL_6_1:
++                    case V4L2_MPEG_VIDEO_H264_LEVEL_6_2:
+                     case V4L2_MPEG_VIDEO_H264_LEVEL_UNKNOWN:
+                         return OMX_ErrorUnsupportedIndex;
+ #endif
+@@ -13211,6 +13229,13 @@ OMX_ERRORTYPE omx_vdec::allocate_color_convert_buf::cache_ops(
+         return OMX_ErrorNone;
+     }
+ 
++#ifdef _TARGET_KERNEL_VERSION_49_
++    /* ION 4.19 не поддерживает legacy ION_IOC_CUSTOM и ioctl очистки кэша;
++     * когерентность буферов обеспечивает dma-buf/ION. */
++    (void)index;
++    (void)cmd;
++    return OMX_ErrorNone;
++#else
+     if (!omx || index >= omx->drv_ctx.op_buf.actualcount) {
+         DEBUG_PRINT_ERROR("%s: Invalid param", __func__);
+         return OMX_ErrorBadParameter;
+@@ -13241,6 +13266,7 @@ OMX_ERRORTYPE omx_vdec::allocate_color_convert_buf::cache_ops(
+         return OMX_ErrorUndefined;
+     }
+     return OMX_ErrorNone;
++#endif
+ }
+ 
+ void omx_vdec::buf_ref_add(int nPortIndex)
+@@ -13656,6 +13682,9 @@ OMX_ERRORTYPE omx_vdec::describeColorFormat(OMX_PTR pParam) {
+ 
+ void omx_vdec::prefetchNewBuffers(bool reconfig) {
+     size_t prefetch_size;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    uint64_t prefetch_size_u64;
++#endif
+     int rc = 0;
+ 
+     if (reconfig) {
+@@ -13691,15 +13720,30 @@ void omx_vdec::prefetchNewBuffers(bool reconfig) {
+ 
+     prefetch_size = 4096 * 16 * 2; //assuming page order 4 blocks to be easily available for allocation
+     regions[0].nr_sizes = 1;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    /* Ядро 4.19 ожидает массив u64 и указатели в 64-битных полях. */
++    prefetch_size_u64 = prefetch_size;
++    regions[0].sizes = (uint64_t)(uintptr_t)&prefetch_size_u64;
++#else
+     regions[0].sizes = &prefetch_size;
++#endif
+     regions[0].vmid = ION_FLAG_CP_PIXEL;
+     prefetch_data->nr_regions = 1;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    prefetch_data->regions = (uint64_t)(uintptr_t)regions;
++#else
+     prefetch_data->regions = regions;
++#endif
+     prefetch_data->heap_id = ION_HEAP(ION_SECURE_HEAP_ID);
+ 
++#ifdef _TARGET_KERNEL_VERSION_49_
++    /* В ядре 4.19 prefetch/drain -- отдельные ioctl, без ION_IOC_CUSTOM. */
++    rc = ioctl(ion_fd, ION_IOC_PREFETCH, prefetch_data);
++#else
+     custom_data->cmd = ION_IOC_PREFETCH;
+     custom_data->arg = (unsigned long )prefetch_data;
+     rc = ioctl(ion_fd, ION_IOC_CUSTOM, custom_data);
++#endif
+     if (rc) {
+         DEBUG_PRINT_ERROR("Custom prefetch ioctl failed rc : %d, errno : %d\n", rc, errno);
+     } else {
+@@ -13716,6 +13760,9 @@ prefetch_exit:
+ 
+ void omx_vdec::drainPrefetchedBuffers() {
+     int rc = 0;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    uint64_t drain_size_u64;
++#endif
+ 
+     int ion_fd = open(MEM_DEVICE, O_RDONLY);
+     if (ion_fd < 0) {
+@@ -13733,17 +13780,30 @@ void omx_vdec::drainPrefetchedBuffers() {
+     }
+     DEBUG_PRINT_LOW("drain size : %zu\n",  m_pf_info.pf_size);
+     regions[0].nr_sizes = 1;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    drain_size_u64 = m_pf_info.pf_size;
++    regions[0].sizes = (uint64_t)(uintptr_t)&drain_size_u64;
++#else
+     regions[0].sizes = &(m_pf_info.pf_size);
++#endif
+     regions[0].vmid = ION_FLAG_CP_PIXEL;
+ 
+     prefetch_data->nr_regions = 1;
++#ifdef _TARGET_KERNEL_VERSION_49_
++    prefetch_data->regions = (uint64_t)(uintptr_t)regions;
++#else
+     prefetch_data->regions = regions;
++#endif
+     prefetch_data->heap_id = ION_HEAP(ION_SECURE_HEAP_ID);
+ 
++#ifdef _TARGET_KERNEL_VERSION_49_
++    rc = ioctl(ion_fd, ION_IOC_DRAIN, prefetch_data);
++#else
+     custom_data->cmd = ION_IOC_DRAIN;
+     custom_data->arg = (unsigned long )prefetch_data;
+ 
+     rc = ioctl(ion_fd, ION_IOC_CUSTOM, custom_data);
++#endif
+     if (rc) {
+         DEBUG_PRINT_ERROR("Custom drain ioctl failed rc : %d, errno : %d\n", rc, errno);
+     } else {
+diff --git a/mm-video-v4l2/vidc/venc/Android.bp b/mm-video-v4l2/vidc/venc/Android.bp
+index d907835..fe0511b 100644
+--- a/mm-video-v4l2/vidc/venc/Android.bp
++++ b/mm-video-v4l2/vidc/venc/Android.bp
+@@ -12,6 +12,7 @@ cc_library_shared {
+         "-Werror",
+         "-D_ANDROID_",
+         "-D_ANDROID_ICS_",
++        "-D_TARGET_KERNEL_VERSION_49_",
+         "-D_MSM8974_",
+         "-DMAX_RES_1080P",
+         "-DMAX_RES_1080P_EBI",
+@@ -41,6 +42,7 @@ cc_library_shared {
+         "libc2dcolorconvert_headers",
+         "libomxcommon_headers",
+         "libomxcore_headers",
++        "libion_headers",
+         "libomxvenc_headers",
+         "libstagefrighthw_headers",
+         "media_plugin_headers",
+diff --git a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+index 699e1b9..9dc4129 100644
+--- a/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
++++ b/mm-video-v4l2/vidc/venc/inc/omx_video_common.h
+@@ -36,6 +36,7 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #include <stdio.h>
+ #ifdef USE_ION
+ #include <linux/msm_ion.h>
++#include <linux/ion.h>
+ #endif
+ 
+ #ifdef _ANDROID_
+diff --git a/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp b/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
+index f4963a6..de5d75b 100644
+--- a/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
++++ b/mm-video-v4l2/vidc/venc/src/omx_video_base.cpp
+@@ -91,6 +91,16 @@ ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #define ION_FLAG_CP_PIXEL 0
+ #endif
+ 
++#ifdef _TARGET_KERNEL_VERSION_49_
++/* Совместимость с ION 4.19: secure-флаг и отсутствующий IOMMU heap. */
++#ifndef ION_SECURE
++#define ION_SECURE ION_FLAG_SECURE
++#endif
++#ifndef ION_IOMMU_HEAP_ID
++#define ION_IOMMU_HEAP_ID ION_CP_MM_HEAP_ID
++#endif
++#endif
++
+ #undef MEM_HEAP_ID
+ 
+ #ifdef SLAVE_SIDE_CP

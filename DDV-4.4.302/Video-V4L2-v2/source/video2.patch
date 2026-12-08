@@ -1,0 +1,42 @@
+diff -urN orig/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp mod/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp
+--- orig/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp	2026-12-08 09:59:18.902676464 +0500
++++ mod/mm-video-v4l2/vidc/vdec/src/omx_vdec_v4l2.cpp	2026-12-08 09:59:18.919018660 +0500
+@@ -10262,6 +10262,7 @@
+         alloc_data->align = 4096;
+     }
+ 
++    static_assert(ION_IOMMU_HEAP_ID == 25, "DDV needs the 4.4 ION system heap");
+     alloc_data->heap_id_mask = ION_HEAP(ION_IOMMU_HEAP_ID);
+     if (secure_mode && (alloc_data->flags & ION_SECURE)) {
+         alloc_data->heap_id_mask = ION_HEAP(MEM_HEAP_ID);
+@@ -10274,7 +10275,7 @@
+ 
+     rc = ioctl(fd,ION_IOC_ALLOC,alloc_data);
+     if (rc || !alloc_data->handle) {
+-        DEBUG_PRINT_ERROR("ION ALLOC memory failed");
++        DEBUG_PRINT_ERROR("DDV VDEC ION alloc rc=%d errno=%d heap=%#x bytes=%u", rc, rc ? errno : 0, alloc_data->heap_id_mask, (unsigned)buffer_size);
+         alloc_data->handle = 0;
+         close(fd);
+         fd = -ENOMEM;
+diff -urN orig/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp mod/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp
+--- orig/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp	2026-12-08 09:59:17.839570817 +0500
++++ mod/mm-video-v4l2/vidc/venc/src/video_encoder_device_v4l2.cpp	2026-12-08 10:01:47.401704351 +0500
+@@ -4367,6 +4367,18 @@
+     }
+     rc = ioctl(m_nDriver_fd, VIDIOC_QBUF, &buf);
+ 
++    if (rc || !etb) {
++        const int saved = rc ? errno : 0;
++        for (unsigned i = 0; i < buf.length && i < VIDEO_MAX_PLANES; ++i) {
++            DEBUG_PRINT_INFO("DDV VENC QBUF rc=%d errno=%d fmt=%#x flags=%#x plane=%u len=%u used=%u offset=%u",
++                    rc, saved, (unsigned)m_sVenc_cfg.inputformat, buf.flags, i,
++                    plane[i].length, plane[i].bytesused, plane[i].data_offset);
++        }
++        if (rc) {
++            DEBUG_PRINT_ERROR("DDV VENC QBUF errno=%d len=%u used=%u", saved, plane[0].length, plane[0].bytesused);
++            errno = saved;
++        }
++    }
+     if (rc) {
+         DEBUG_PRINT_ERROR("Failed to qbuf (etb) to driver");
+         return false;

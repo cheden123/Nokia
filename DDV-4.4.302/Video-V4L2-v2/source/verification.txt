@@ -1,0 +1,38 @@
+2359296 even NV12 geometries checked against kernel and original headers
+1280x720 original=1417216 kernel=1433600 v2=1433600
+1920x1080 original=3137536 kernel=3153920 v2=3153920
+3840x2160 original=12537856 kernel=12570624 v2=12570624
+PASS: 22 mock cases for AVC, HEVC and VP8, including every failing ioctl and early return.
+los.Image kernel control table OK
+Image kernel control table OK
+Video-V4L2-v2 ARM/ARM64 P B IDR 0x99200a 0x99200b 0x992009
+d604dc4f3f77b99519f6993ee0e5f57442141814673a03dc5fb3191e9ec517d7 arm/libOmxVenc.so
+84391c9fdb75797a62471793040b36e9d2e5b465f540bcf7220e1e28ca5edb60 arm64/libOmxVenc.so
+arm ION system mask 0x02000000 and allocation ioctl verified
+arm64 ION system mask 0x02000000 and allocation ioctl verified
+vendor.img: OK
+vbmeta.img: OK
+boot.img: OK
+vendor.img: OK
+vbmeta.img: OK
+Inode: 1401   Type: regular    Mode:  0644   Flags: 0x80000
+7be8e0d6632cd04f7d4834acb6a2b5a611275490ee30533f27ef81b78a6e5ac0  arm/libgrallocutils.so
+Inode: 861   Type: regular    Mode:  0644   Flags: 0x80000
+b1f27f40aaa81d8a9987c9511701e9e87b85c69c5ada92d8d346185ae697b6d1  arm/libOmxVdec.so
+Inode: 862   Type: regular    Mode:  0644   Flags: 0x80000
+d604dc4f3f77b99519f6993ee0e5f57442141814673a03dc5fb3191e9ec517d7  arm/libOmxVenc.so
+Inode: 1978   Type: regular    Mode:  0644   Flags: 0x80000
+b19d2b80d27cfa5b03f18082df7c9f848f831d145d4d77453ad8f37125bf95a4  arm64/libgrallocutils.so
+Inode: 1896   Type: regular    Mode:  0644   Flags: 0x80000
+b1a8a3798a3593012814ed61a4a0269e7f74c9045d9267b3f69cb04a34a9c6ab  arm64/libOmxVdec.so
+Inode: 1897   Type: regular    Mode:  0644   Flags: 0x80000
+84391c9fdb75797a62471793040b36e9d2e5b465f540bcf7220e1e28ca5edb60  arm64/libOmxVenc.so
+Both ABIs: exports and dependencies match, no new imports. Contents, mode and SELinux labels checked.
+vbmeta: Successfully verified SHA256_RSA4096 vbmeta struct in vbmeta.img
+boot: Successfully verified sha256 hash of boot.img for image of 28483584 bytes
+dtbo: Successfully verified sha256 hash of dtbo.img for image of 1041 bytes
+system: Successfully verified sha256 hashtree of system.img for image of 3170316288 bytes
+vendor: Successfully verified sha256 hashtree of vendor.img for image of 792514560 bytes
+AVB flags 3. Only vendor descriptor changed.
+2333 vendor files and symlinks compared. Only the six expected codec and allocation libraries changed.
+Offline checks only. Device tests pending.

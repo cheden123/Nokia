@@ -1,0 +1,32 @@
+--- a/gr_utils.cpp
++++ b/gr_utils.cpp
+@@ -194,6 +194,19 @@
+   return align;
+ }
+ 
++// Nokia 4.4 msm_venc and msm_vdec use the legacy Venus linear NV12 size.
++// Reserve the tail in the allocation itself. Keep plane offsets unchanged.
++static unsigned int DdvLinearVideoSize(unsigned int current, int width, int height,
++                                      bool video) {
++  if (!video || !current || width <= 0 || height <= 0) return current;
++  const uint64_t stride = (uint64_t(width) + 127) & ~uint64_t(127);
++  const uint64_t rows = (uint64_t(height) + 31) & ~uint64_t(31);
++  const uint64_t tail = stride * 8 > 16384 ? stride * 8 : 16384;
++  const uint64_t minimum = (stride * (rows + rows / 2) + 4096 + tail + 4095) & ~uint64_t(4095);
++  if (minimum > UINT32_MAX) return 0;
++  return minimum > current ? static_cast<unsigned int>(minimum) : current;
++}
++
+ // Returns the final buffer size meant to be allocated with ion
+ 
+ unsigned int GetSize(const BufferInfo &info, unsigned int alignedw,
+@@ -268,6 +281,9 @@
+     case HAL_PIXEL_FORMAT_YCbCr_420_SP_VENUS:
+     case HAL_PIXEL_FORMAT_NV12_ENCODEABLE:
+       size = VENUS_BUFFER_SIZE(COLOR_FMT_NV12, width, height);
++      size = DdvLinearVideoSize(size, width, height,
++                                (cons_usage & GRALLOC1_CONSUMER_USAGE_VIDEO_ENCODER) ||
++                                (prod_usage & GRALLOC1_PRODUCER_USAGE_VIDEO_DECODER));
+       break;
+     case HAL_PIXEL_FORMAT_YCrCb_420_SP_VENUS:
+       size = VENUS_BUFFER_SIZE(COLOR_FMT_NV21, width, height);
